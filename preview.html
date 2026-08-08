@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de Autopercepción de Habilidades Blandas</title>
+<style>
+:root{
+  --primary:#5b4bdb; --secondary:#7c6ff0; --bg:#f5f6fb;
+  --text:#263238; --muted:#667085; --card:#fff;
+  --ok:#1f9d68; --warn:#e49b27; --soft:#ecebff;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.container{max-width:1050px;margin:auto;padding:24px}
+.hero{background:linear-gradient(135deg,#5145cd,#8b7ff5);color:white;border-radius:24px;padding:32px;margin-bottom:22px;box-shadow:0 12px 30px #3f35a525}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,4vw,40px)}
+.hero p{margin:6px 0;opacity:.94}
+.badge{display:inline-block;background:#ffffff25;border:1px solid #ffffff45;padding:6px 12px;border-radius:999px;font-size:13px;margin-bottom:12px}
+.card{background:var(--card);border-radius:20px;padding:24px;margin:18px 0;box-shadow:0 6px 22px #1d293910}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+label.field{display:flex;flex-direction:column;gap:6px;font-weight:bold}
+input[type=text]{padding:12px;border:1px solid #d9dce7;border-radius:10px;font-size:15px}
+.progress-wrap{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+.progress{height:10px;background:#dddff0;border-radius:99px;overflow:hidden}
+.progress-bar{height:100%;width:0;background:var(--primary);transition:.3s}
+.progress-text{text-align:right;font-size:13px;color:var(--muted);margin-top:4px}
+.section-title{display:flex;align-items:center;gap:12px;color:var(--primary);margin-top:0}
+.number{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:bold}
+.question{padding:18px 0;border-top:1px solid #ececf2}
+.question:first-of-type{border-top:0}
+.statement{font-weight:bold;margin-bottom:12px}
+.options{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.option{position:relative}
+.option input{position:absolute;opacity:0}
+.option label{display:block;text-align:center;padding:10px 5px;border:1px solid #dfe1ea;border-radius:12px;cursor:pointer;font-size:13px;height:100%}
+.option input:checked+label{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:bold}
+.option label:hover{background:#f0efff}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:28px 0}
+button{border:0;border-radius:12px;padding:13px 20px;font-weight:bold;font-size:15px;cursor:pointer}
+.primary{background:var(--primary);color:#fff}.secondary{background:#e9eaf2;color:#303443}.success{background:var(--ok);color:#fff}
+button:hover{filter:brightness(.96)}
+.hidden{display:none}
+.result-header{text-align:center}
+.score{font-size:56px;font-weight:800;color:var(--primary)}
+.level{display:inline-block;padding:8px 18px;border-radius:999px;font-weight:bold;margin:8px}
+.high{background:#dff6ea;color:#14764e}.medium{background:#fff0cf;color:#9a6712}.developing{background:#ffe0e0;color:#a33b3b}
+.bars{margin-top:20px}
+.bar-row{margin:14px 0}.bar-label{display:flex;justify-content:space-between;font-size:14px;font-weight:bold}
+.track{height:14px;background:#e8e9f1;border-radius:99px;overflow:hidden;margin-top:5px}
+.fill{height:100%;background:linear-gradient(90deg,var(--secondary),var(--primary));width:0}
+.reflection textarea{width:100%;min-height:80px;border:1px solid #d9dce7;border-radius:10px;padding:10px;font:inherit}
+.note{background:#f7f7fb;padding:14px;border-radius:12px;color:#596174;font-size:14px}
+@media(max-width:700px){
+ .container{padding:14px}.grid{grid-template-columns:1fr}.options{grid-template-columns:1fr}
+ .option label{text-align:left}.hero{padding:24px 20px}
+}
+@media print{
+ body{background:white}.hero{box-shadow:none}.progress-wrap,.actions{display:none!important}
+ .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <span class="badge">DIAGNÓSTICO Y FORMATIVO</span>
+    <h1>Test de Autopercepción de Habilidades Blandas</h1>
+    <p>Descubre cómo percibes actualmente tus habilidades para la empleabilidad.</p>
+    <p>La finalidad es promover el autoconocimiento y orientar el desarrollo de habilidades blandas.</p>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-text" id="progressText">0 de 21 respondidas</div>
+  </div>
+
+  <form id="testForm">
+    <section class="card">
+      <h2>Datos del estudiante</h2>
+      <div class="grid">
+        <label class="field">Nombre
+          <input type="text" id="nombre" placeholder="Escribe tu nombre">
+        </label>
+        <label class="field">Programa de estudios
+          <input type="text" id="programa" placeholder="Escribe tu programa">
+        </label>
+        <label class="field">Fecha
+          <input type="text" id="fecha">
+        </label>
+      </div>
+      <div class="note" style="margin-top:15px">
+        Lee cada afirmación y marca la opción que mejor describa tu comportamiento habitual.
+        <br><b>1 Nunca · 2 Casi nunca · 3 A veces · 4 Casi siempre · 5 Siempre</b>
+      </div>
+    </section>
+    <div id="questions"></div>
+  </form>
+
+  <div class="actions">
+    <button class="primary" onclick="calcular(event)">Ver mi resultado</button>
+    <button class="secondary" onclick="reiniciar(event)">Reiniciar</button>
+  </div>
+
+  <section class="card hidden" id="resultados">
+    <div class="result-header">
+      <h2>Tu resultado</h2>
+      <div class="score" id="score">0/105</div>
+      <div id="level" class="level"></div>
+      <p id="interpretacion"></p>
+    </div>
+    <h3>Perfil por habilidad</h3>
+    <div class="bars" id="bars"></div>
+    <div class="note" style="margin-top:20px">
+      Este resultado es una autopercepción y tiene finalidad diagnóstica y formativa. No constituye una evaluación clínica ni una medida absoluta de tus capacidades.
+    </div>
+  </section>
+
+  <section class="card hidden reflection" id="reflexion">
+    <h2>Reflexión final</h2>
+    <label class="field">1. ¿Cuáles son tus tres principales fortalezas?
+      <textarea id="r1" placeholder="Escribe tus tres fortalezas..."></textarea>
+    </label><br>
+    <label class="field">2. ¿Qué habilidades blandas necesitas fortalecer para mejorar tu empleabilidad?
+      <textarea id="r2" placeholder="Escribe las habilidades que deseas fortalecer..."></textarea>
+    </label><br>
+    <label class="field">3. Escribe dos acciones concretas que realizarás durante este ciclo para desarrollar tus habilidades blandas.
+      <textarea id="r3" placeholder="Acción 1 y Acción 2..."></textarea>
+    </label>
+  </section>
+
+  <div class="actions hidden" id="printActions">
+    <button class="success" onclick="window.print()">Imprimir / Guardar como PDF</button>
+  </div>
+</div>
+
+<script>
+const habilidades = [
+ {nombre:"Comunicación efectiva", items:[
+  "Expreso mis ideas de manera clara y ordenada.",
+  "Escucho con atención antes de responder.",
+  "Respeto las opiniones de los demás, aunque sean diferentes."
+ ]},
+ {nombre:"Trabajo en equipo", items:[
+  "Colaboro activamente para alcanzar objetivos comunes.",
+  "Cumplo con las tareas asignadas en un equipo.",
+  "Ayudo a mis compañeros cuando lo necesitan."
+ ]},
+ {nombre:"Adaptabilidad y aprendizaje", items:[
+  "Me adapto con facilidad a cambios o nuevas situaciones.",
+  "Estoy dispuesto(a) a aprender nuevas herramientas digitales e IA.",
+  "Busco mejorar continuamente mis conocimientos y habilidades."
+ ]},
+ {nombre:"Pensamiento crítico y resolución de problemas", items:[
+  "Analizo diferentes alternativas antes de tomar decisiones.",
+  "Propongo soluciones cuando surge un problema.",
+  "Evalúo las consecuencias de mis decisiones."
+ ]},
+ {nombre:"Inteligencia emocional", items:[
+  "Mantengo la calma en situaciones de presión.",
+  "Reconozco mis fortalezas y aspectos por mejorar.",
+  "Acepto las críticas constructivas para mejorar."
+ ]},
+ {nombre:"Responsabilidad y organización", items:[
+  "Cumplo con mis compromisos y fechas de entrega.",
+  "Planifico mis actividades antes de realizarlas.",
+  "Soy puntual y organizado(a) en mis actividades académicas."
+ ]},
+ {nombre:"Liderazgo e iniciativa", items:[
+  "Tomo la iniciativa para desarrollar nuevas ideas.",
+  "Motivo a otros para alcanzar objetivos comunes.",
+  "Asumo responsabilidades cuando es necesario."
+ ]}
+];
+
+const escala = ["Nunca","Casi nunca","A veces","Casi siempre","Siempre"];
+const qContainer = document.getElementById("questions");
+let q = 1;
+
+habilidades.forEach((h, hi)=>{
+  const section=document.createElement("section");
+  section.className="card";
+  section.innerHTML=`<h2 class="section-title"><span class="number">${hi+1}</span>${h.nombre}</h2>`;
+  h.items.forEach(item=>{
+    const qDiv=document.createElement("div");
+    qDiv.className="question";
+    let opts="";
+    escala.forEach((txt,v)=>{
+      opts += `<div class="option">
+        <input type="radio" name="q${q}" id="q${q}_${v+1}" value="${v+1}" onchange="actualizarProgreso()">
+        <label for="q${q}_${v+1}">${v+1}<br>${txt}</label>
+      </div>`;
+    });
+    qDiv.innerHTML=`<div class="statement">${q}. ${item}</div><div class="options">${opts}</div>`;
+    section.appendChild(qDiv);
+    q++;
+  });
+  qContainer.appendChild(section);
+});
+
+document.getElementById("fecha").value = new Date().toLocaleDateString("es-PE");
+
+function actualizarProgreso(){
+  const total=21;
+  let answered=0;
+  for(let i=1;i<=total;i++) if(document.querySelector(`input[name="q${i}"]:checked`)) answered++;
+  document.getElementById("progressBar").style.width=(answered/total*100)+"%";
+  document.getElementById("progressText").textContent=`${answered} de ${total} respondidas`;
+}
+
+function calcular(e){
+  e.preventDefault();
+  let respuestas=[];
+  for(let i=1;i<=21;i++){
+    const el=document.querySelector(`input[name="q${i}"]:checked`);
+    if(!el){
+      alert("Aún faltan respuestas. Completa las 21 afirmaciones antes de ver tu resultado.");
+      const first=document.querySelector(`input[name="q${i}"]`);
+      first.closest(".card").scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
+    respuestas.push(Number(el.value));
+  }
+
+  const total=respuestas.reduce((a,b)=>a+b,0);
+  let nivel, clase, texto;
+  if(total>=85){nivel="Alto";clase="high";texto="Tus habilidades blandas favorecen tu empleabilidad. Continúa fortaleciéndolas."}
+  else if(total>=64){nivel="Medio";clase="medium";texto="Presentas buenas competencias, aunque existen aspectos que requieren mayor desarrollo."}
+  else{nivel="En desarrollo";clase="developing";texto="Es recomendable diseñar un plan de mejora para fortalecer tus habilidades blandas."}
+
+  document.getElementById("score").textContent=`${total} / 105`;
+  const level=document.getElementById("level");
+  level.textContent=`Nivel: ${nivel}`; level.className=`level ${clase}`;
+  document.getElementById("interpretacion").textContent=texto;
+
+  const bars=document.getElementById("bars");
+  bars.innerHTML="";
+  let idx=0;
+  habilidades.forEach(h=>{
+    const subtotal=respuestas.slice(idx,idx+3).reduce((a,b)=>a+b,0); idx+=3;
+    const pct=subtotal/15*100;
+    const row=document.createElement("div");
+    row.className="bar-row";
+    row.innerHTML=`<div class="bar-label"><span>${h.nombre}</span><span>${subtotal}/15</span></div>
+      <div class="track"><div class="fill" style="width:${pct}%"></div></div>`;
+    bars.appendChild(row);
+  });
+
+  document.getElementById("resultados").classList.remove("hidden");
+  document.getElementById("reflexion").classList.remove("hidden");
+  document.getElementById("printActions").classList.remove("hidden");
+  document.getElementById("resultados").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function reiniciar(e){
+  e.preventDefault();
+  if(confirm("¿Deseas borrar todas tus respuestas y comenzar nuevamente?")){
+    document.getElementById("testForm").reset();
+    document.getElementById("fecha").value=new Date().toLocaleDateString("es-PE");
+    document.getElementById("resultados").classList.add("hidden");
+    document.getElementById("reflexion").classList.add("hidden");
+    document.getElementById("printActions").classList.add("hidden");
+    actualizarProgreso();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+}
+</script>
+</body>
+</html>
